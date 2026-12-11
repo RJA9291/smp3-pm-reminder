@@ -1,6 +1,12 @@
 # SMP3 Maintenance Reminder (PWA)
 
-App peringatan PM fasiliti SMP3. Tugasan PM dan pelan 3 bulan diambil daripada `SMP3_Facilities_Maintenance_Program.xlsx`.
+App peringatan PM fasiliti SMP3.
+
+**URL live:** https://rja9291.github.io/smp3-pm-reminder/
+
+Cara install: Android (Chrome), buka URL, menu ⋮, pilih **Install app** atau **Add to Home screen**. iPhone (mesti guna Safari), buka URL, tekan Share, pilih **Add to Home Screen**.
+
+Cara update: edit fail dalam folder ini, `git commit`, `git push`. GitHub Pages akan kemaskini dalam 1–2 minit. Tukar nilai `CACHE` dalam `sw.js` (contoh `smp3pm-v2`) supaya telefon ambil versi baru. Tugasan PM dan pelan 3 bulan diambil daripada `SMP3_Facilities_Maintenance_Program.xlsx`.
 
 ## Apa yang app ni buat
 - **Hari Ini**: tugasan yang lewat, due hari ini dan due dalam 7 hari, serta aktiviti pelan yang sedang berjalan.
