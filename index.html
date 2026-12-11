@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SMP3 PM">
+<title>SMP3 Maintenance Reminder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#1F3864;--blue:#2F5597;--bg:#F3F5F9;--card:#fff;--text:#1d2433;--muted:#6b7385;--line:#e2e6ee;
+--red:#d64545;--redbg:#fde8e8;--amber:#b7791f;--amberbg:#fff4dc;--green:#2f855a;--greenbg:#e3f5ea;--bluebg:#e6edf9}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:17px;font-weight:650}
+header .sub{font-size:12px;opacity:.8;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--navy);font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:12px;padding:10px 8px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.r b{color:var(--red)}.stat.a b{color:var(--amber)}.stat.g b{color:var(--green)}.stat.b b{color:var(--blue)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 4px 8px;font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.card .body{flex:1;min-width:0}
+.card .t{font-weight:600}
+.card .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+.pill{display:inline-block;font-size:11px;font-weight:650;padding:1px 7px;border-radius:99px;margin-right:4px;vertical-align:1px}
+.p-over{background:var(--redbg);color:var(--red)}.p-today{background:var(--amberbg);color:var(--amber)}
+.p-soon{background:var(--bluebg);color:var(--blue)}.p-ok{background:var(--greenbg);color:var(--green)}
+.p-A{background:#fde3d3;color:#a2461a}.p-B{background:#fff1c2;color:#8a6510}.p-C{background:#e3f5ea;color:#2f855a}
+.btn{border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:13.5px;cursor:pointer;background:var(--navy);color:#fff;white-space:nowrap}
+.btn.sec{background:#e9edf5;color:var(--navy)}.btn.danger{background:var(--redbg);color:var(--red)}
+.btn.ok{background:var(--green)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;background:var(--card);border-radius:12px;border:1px dashed var(--line)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #cfd5e1;border-radius:9px;background:#fff;color:var(--text)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.panel p{margin:6px 0}
+.bar{height:8px;background:#e9edf5;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.phase{font-weight:700;color:var(--navy);margin:16px 4px 6px;font-size:14px}
+.chk{width:24px;height:24px;flex:0 0 24px;margin-top:1px;accent-color:var(--green)}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,25,45,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 4px;font-size:16px}
+.banner{background:var(--amberbg);color:#7a5413;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.small{font-size:12px;color:var(--muted)}
+table.log{width:100%;border-collapse:collapse;font-size:13px}
+table.log td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:top}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 14px;border-radius:9px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>SMP3 Maintenance Reminder</h1>
+  <div class="sub" id="hdrSub"></div>
+</header>
+<main id="app"></main>
+
+<nav id="nav">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Hari Ini</button>
+  <button data-v="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Tugasan PM</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Pelan 3 Bulan</button>
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Rekod</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Tetapan</button>
+</nav>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const SEED = {"start": "2027-01-04", "assets": [{"id": "F01", "name": "Substation / Main Switchboard (MSB)", "system": "Electrical", "crit": "A", "rto": "8 hours"}, {"id": "F02", "name": "Backup Genset", "system": "Electrical", "crit": "A", "rto": "4 hours"}, {"id": "F03", "name": "Distribution Boards & Lighting", "system": "Electrical", "crit": "B", "rto": "4 hours"}, {"id": "F04", "name": "Air Compressor & Dryer", "system": "Compressed Air", "crit": "A", "rto": "4 hours"}, {"id": "F05", "name": "Air Receiver Tank & Piping", "system": "Compressed Air", "crit": "B", "rto": "1 day"}, {"id": "F06", "name": "Chiller / AHU (HVAC)", "system": "HVAC", "crit": "B", "rto": "1 day"}, {"id": "F07", "name": "Split Air-cond (Office / Server)", "system": "HVAC", "crit": "B", "rto": "4 hours"}, {"id": "F08", "name": "Water Supply (SADA) Tank & Pump", "system": "Water", "crit": "A", "rto": "8 hours"}, {"id": "F09", "name": "Fire Protection System", "system": "Fire & Safety", "crit": "A", "rto": "Immediate"}, {"id": "F10", "name": "Overhead Crane / Hoist", "system": "Lifting", "crit": "B", "rto": "1 day"}, {"id": "F11", "name": "Production Machines, Jigs & Tools", "system": "Machine & Tools", "crit": "A", "rto": "3 days"}, {"id": "F12", "name": "Building, Roof & Drainage", "system": "Civil", "crit": "B", "rto": "1 day"}, {"id": "F13", "name": "Emergency Lighting & Exit Signs", "system": "Fire & Safety", "crit": "B", "rto": "1 day"}, {"id": "F14", "name": "Exhaust & Ventilation Fans", "system": "HVAC", "crit": "B", "rto": "1 day"}], "tasks": [{"id": "PM01", "asset": "F01", "task": "MSB visual check (heat, smell, noise, panel indicators)", "freq": "Monthly", "by": "In-house", "min": 30, "firstWeek": 2}, {"id": "PM02", "asset": "F01", "task": "Thermographic scan MSB & main DBs", "freq": "Quarterly", "by": "Vendor", "min": 120, "firstWeek": 9}, {"id": "PM03", "asset": "F02", "task": "Genset no-load run 15 min + record", "freq": "Monthly", "by": "In-house", "min": 30, "firstWeek": 4}, {"id": "PM04", "asset": "F02", "task": "Genset fuel, battery & coolant level check", "freq": "Weekly", "by": "In-house", "min": 15, "firstWeek": 1}, {"id": "PM05", "asset": "F02", "task": "Genset load test & changeover (ATS) test", "freq": "Quarterly", "by": "Vendor", "min": 120, "firstWeek": 6}, {"id": "PM06", "asset": "F03", "task": "DB inspection & ELCB trip test", "freq": "Monthly", "by": "In-house", "min": 60, "firstWeek": 3}, {"id": "PM07", "asset": "F04", "task": "Compressor daily log - pressure, temperature, run hours", "freq": "Daily", "by": "In-house", "min": 10, "firstWeek": 1}, {"id": "PM08", "asset": "F04", "task": "Drain moisture trap / dryer check", "freq": "Weekly", "by": "In-house", "min": 15, "firstWeek": 1}, {"id": "PM09", "asset": "F04", "task": "Compressor service (oil, filter, separator)", "freq": "Quarterly", "by": "Vendor", "min": 180, "firstWeek": 8}, {"id": "PM10", "asset": "F05", "task": "Compressed air leak survey", "freq": "Monthly", "by": "In-house", "min": 60, "firstWeek": 3}, {"id": "PM11", "asset": "F06", "task": "AHU filter cleaning", "freq": "Monthly", "by": "In-house", "min": 60, "firstWeek": 4}, {"id": "PM12", "asset": "F06", "task": "Chiller service by vendor", "freq": "Quarterly", "by": "Vendor", "min": 240, "firstWeek": 10}, {"id": "PM13", "asset": "F07", "task": "Server room temperature check", "freq": "Daily", "by": "In-house", "min": 5, "firstWeek": 1}, {"id": "PM14", "asset": "F07", "task": "Split aircond service", "freq": "Quarterly", "by": "Vendor", "min": 120, "firstWeek": 11}, {"id": "PM15", "asset": "F08", "task": "Water pump run test", "freq": "Weekly", "by": "In-house", "min": 15, "firstWeek": 1}, {"id": "PM16", "asset": "F08", "task": "Water tank level & leak inspection", "freq": "Monthly", "by": "In-house", "min": 30, "firstWeek": 5}, {"id": "PM17", "asset": "F09", "task": "Fire extinguisher monthly check & tag", "freq": "Monthly", "by": "In-house", "min": 60, "firstWeek": 2}, {"id": "PM18", "asset": "F09", "task": "Fire alarm & sprinkler pump test", "freq": "Quarterly", "by": "Vendor", "min": 180, "firstWeek": 7}, {"id": "PM19", "asset": "F10", "task": "Crane monthly inspection (wire rope, hook, limit switch)", "freq": "Monthly", "by": "In-house", "min": 45, "firstWeek": 4}, {"id": "PM20", "asset": "F11", "task": "TPM autonomous check (cleaning, lubrication, inspection)", "freq": "Daily", "by": "Production / In-house", "min": 15, "firstWeek": 1}, {"id": "PM21", "asset": "F11", "task": "Machine & jig PM", "freq": "Monthly", "by": "In-house", "min": 120, "firstWeek": 2}, {"id": "PM22", "asset": "F12", "task": "Roof gutter & drain inspection / clearing", "freq": "Monthly", "by": "In-house", "min": 60, "firstWeek": 3}, {"id": "PM23", "asset": "F13", "task": "Emergency light discharge test", "freq": "Monthly", "by": "In-house", "min": 45, "firstWeek": 4}, {"id": "PM24", "asset": "F14", "task": "Exhaust fan belt & bearing check", "freq": "Monthly", "by": "In-house", "min": 30, "firstWeek": 5}], "plan": [{"no": "1.1", "act": "Kick-off meeting, appoint PIC & maintenance team", "owner": "Head of Eng & Services", "sw": 1, "dur": 1, "dlv": "Team & PIC list"}, {"no": "1.2", "act": "Site walk-down & update Asset Register (all facilities)", "owner": "Facilities Engineer", "sw": 1, "dur": 2, "dlv": "Asset Register 100%"}, {"no": "1.3", "act": "Baseline KPI - downtime & breakdown records last 6 months", "owner": "Facilities Engineer", "sw": 1, "dur": 2, "dlv": "Baseline report"}, {"no": "1.4", "act": "Damage Impact Analysis workshop - validate ratings with Production, HSE, Finance", "owner": "Facilities Engineer", "sw": 2, "dur": 2, "dlv": "Signed-off DIA"}, {"no": "1.5", "act": "Set criticality ranking (A/B/C) & RTO per facility", "owner": "Head of Eng & Services", "sw": 3, "dur": 1, "dlv": "Criticality list"}, {"no": "1.6", "act": "Prepare PM checklist for every asset", "owner": "Technician Lead", "sw": 2, "dur": 3, "dlv": "PM checklists"}, {"no": "1.7", "act": "Review vendor contracts & SLA (TNB, genset, compressor, chiller, fire)", "owner": "Facilities Engineer", "sw": 2, "dur": 3, "dlv": "Vendor/SLA list"}, {"no": "1.8", "act": "Critical spare parts list & minimum stock level", "owner": "Technician Lead", "sw": 3, "dur": 2, "dlv": "Spare parts list"}, {"no": "2.1", "act": "Roll out finalised PM checklists & reminder app (PWA) to all technicians", "owner": "Facilities Engineer", "sw": 5, "dur": 1, "dlv": "App & checklists in use"}, {"no": "2.2", "act": "Execute PM per 13-week schedule (ongoing from Week 1)", "owner": "Technicians", "sw": 1, "dur": 13, "dlv": "PM compliance >= 90%"}, {"no": "2.3", "act": "Genset load test & power-failure changeover test", "owner": "Vendor / Technician Lead", "sw": 6, "dur": 1, "dlv": "Test report"}, {"no": "2.4", "act": "Fire protection system inspection (Bomba requirement)", "owner": "Fire contractor", "sw": 7, "dur": 1, "dlv": "Inspection report"}, {"no": "2.5", "act": "Purchase / top-up critical spares", "owner": "Technician Lead", "sw": 5, "dur": 4, "dlv": "Spares in store"}, {"no": "2.6", "act": "Technician training - breakdown SOP, LOTO, safety", "owner": "Head of Eng & Services", "sw": 7, "dur": 2, "dlv": "Training record"}, {"no": "2.7", "act": "Write manual workaround SOPs (genset, water tanker, rental compressor)", "owner": "Facilities Engineer", "sw": 6, "dur": 4, "dlv": "SOPs approved"}, {"no": "3.1", "act": "Drill - simulate power / utilities failure, test RTO", "owner": "Head of Eng & Services", "sw": 10, "dur": 1, "dlv": "Drill report"}, {"no": "3.2", "act": "Review KPI & PM compliance, root cause for missed PM", "owner": "Facilities Engineer", "sw": 11, "dur": 1, "dlv": "KPI review"}, {"no": "3.3", "act": "Update DIA & feed into BCP / BIA", "owner": "Facilities Engineer", "sw": 11, "dur": 2, "dlv": "Updated DIA/BIA"}, {"no": "3.4", "act": "Management report & next 3-month plan", "owner": "Head of Eng & Services", "sw": 12, "dur": 2, "dlv": "Report presented"}]};
+const KEY = "smp3-pm-v1";
+const FREQ = {
+  Daily:     {label:"Harian (Isn-Jum)", rrule:"FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"},
+  Weekly:    {label:"Mingguan",          rrule:"FREQ=WEEKLY", days:7},
+  Monthly:   {label:"Bulanan (4 minggu)",rrule:"FREQ=WEEKLY;INTERVAL=4", days:28},
+  Quarterly: {label:"Suku tahun (13 minggu)", rrule:"FREQ=WEEKLY;INTERVAL=13", days:91}
+};
+
+// ---------- date helpers (local dates as YYYY-MM-DD) ----------
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const today = () => ymd(new Date());
+const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
+const MON = ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
+const DAY = ["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"];
+const nice = s => { const d = parse(s); return DAY[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear(); };
+const short = s => { const d = parse(s); return d.getDate()+" "+MON[d.getMonth()]; };
+const nextWorkday = s => { let n = addDays(s, 1); while ([0,6].includes(parse(n).getDay())) n = addDays(n, 1); return n; };
+const toWorkday = s => { while ([0,6].includes(parse(s).getDay())) s = addDays(s, 1); return s; };
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- state ----------
+let S = load();
+function seedState(start) {
+  const assets = Object.fromEntries(SEED.assets.map(a => [a.id, a]));
+  return {
+    start, user: S && S.user || "", remindAt: S && S.remindAt || "08:00", lastNotified: "",
+    assets: SEED.assets,
+    tasks: SEED.tasks.map(t => ({
+      id: t.id, asset: t.asset, task: t.task, freq: t.freq, by: t.by, min: t.min,
+      next: t.freq === "Daily" ? toWorkday(start) : addDays(start, 7*(t.firstWeek-1)),
+      crit: (assets[t.asset] || {}).crit || "B"
+    })),
+    plan: SEED.plan.map(p => ({...p, done: false, doneOn: ""})),
+    log: []
+  };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.tasks) return s; } catch (e) {}
+  return null;
+}
+if (!S) { S = null; S = seedState(SEED.start); save(); }
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); publishSummary(); }
+
+function assetName(id) { const a = S.assets.find(x => x.id === id); return a ? a.name : id; }
+function status(t) {
+  const d = diffDays(t.next, today());
+  if (d < 0) return {k:"over", txt:"Lewat " + (-d) + " hari"};
+  if (d === 0) return {k:"today", txt:"Hari ini"};
+  if (d <= 7) return {k:"soon", txt:"Dalam " + d + " hari"};
+  return {k:"ok", txt:short(t.next)};
+}
+function counts() {
+  let over = 0, tod = 0, week = 0;
+  for (const t of S.tasks) { const d = diffDays(t.next, today()); if (d < 0) over++; else if (d === 0) tod++; else if (d <= 7) week++; }
+  const t0 = today();
+  const planDue = S.plan.filter(p => !p.done && planDates(p).start <= t0).length;
+  return {over, tod, week, planDue};
+}
+function planDates(p) { const s = addDays(S.start, 7*(p.sw-1)); return {start: s, end: addDays(s, 7*p.dur - 3)}; }
+function rollNext(t, fromDate) {
+  const f = FREQ[t.freq] || FREQ.Weekly;
+  let n = t.next;
+  const step = s => t.freq === "Daily" ? nextWorkday(s) : addDays(s, f.days);
+  n = step(n);
+  while (n <= fromDate) n = step(n);
+  return n;
+}
+
+// ---------- rendering ----------
+let view = "today", filter = "all";
+const $app = document.getElementById("app");
+function render() {
+  const c = counts();
+  document.getElementById("hdrSub").textContent = nice(today()) + (S.user ? " · " + S.user : "");
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  ({today: vToday, tasks: vTasks, plan: vPlan, log: vLog, settings: vSettings})[view](c);
+  if ("setAppBadge" in navigator) { const n = c.over + c.tod; n ? navigator.setAppBadge(n).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); }
+}
+function taskCard(t) {
+  const s = status(t);
+  return `<div class="card">
+    <div class="body">
+      <div class="t">${esc(t.task)}</div>
+      <div class="m"><span class="pill p-${s.k}">${esc(s.txt)}</span><span class="pill p-${esc(t.crit)}">${esc(t.crit)}</span>
+      ${esc(t.asset)} · ${esc(assetName(t.asset))}</div>
+      <div class="m">${esc((FREQ[t.freq]||{}).label || t.freq)} · ${esc(t.by)} · ~${esc(t.min)} min · Due ${esc(short(t.next))}</div>
+    </div>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <button class="btn ok" data-done="${esc(t.id)}">Selesai</button>
+      <button class="btn sec" data-edit="${esc(t.id)}">Edit</button>
+    </div></div>`;
+}
+function vToday(c) {
+  const t0 = today();
+  const over = S.tasks.filter(t => t.next < t0).sort((a,b) => a.next.localeCompare(b.next));
+  const tod = S.tasks.filter(t => t.next === t0);
+  const soon = S.tasks.filter(t => { const d = diffDays(t.next, t0); return d > 0 && d <= 7; }).sort((a,b) => a.next.localeCompare(b.next));
+  const planNow = S.plan.filter(p => { const d = planDates(p); return !p.done && d.start <= t0; });
+  let h = "";
+  if (t0 < S.start) h += `<div class="banner">Program bermula <b>${esc(nice(S.start))}</b> (${diffDays(S.start, t0)} hari lagi). Tarikh mula boleh diubah di Tetapan.</div>`;
+  if ("Notification" in window && Notification.permission === "default")
+    h += `<div class="banner">Hidupkan notifikasi supaya app boleh ingatkan anda. <button class="btn" style="margin-left:6px" id="askNotif">Hidupkan</button></div>`;
+  h += `<div class="stats">
+    <div class="stat r"><b>${c.over}</b><span>Lewat</span></div>
+    <div class="stat a"><b>${c.tod}</b><span>Hari ini</span></div>
+    <div class="stat b"><b>${c.week}</b><span>7 hari</span></div>
+    <div class="stat g"><b>${complianceTxt()}</b><span>Pematuhan</span></div></div>`;
+  h += `<h2>Lewat (${over.length})</h2>` + (over.length ? over.map(taskCard).join("") : `<div class="empty">Tiada tugasan lewat 👍</div>`);
+  h += `<h2>Hari ini (${tod.length})</h2>` + (tod.length ? tod.map(taskCard).join("") : `<div class="empty">Tiada tugasan untuk hari ini</div>`);
+  if (planNow.length) h += `<h2>Aktiviti pelan sedang berjalan / lewat (${planNow.length})</h2>` + planNow.map(planCard).join("");
+  h += `<h2>7 hari akan datang (${soon.length})</h2>` + (soon.length ? soon.map(taskCard).join("") : `<div class="empty">Tiada</div>`);
+  $app.innerHTML = h;
+}
+function complianceTxt() {
+  const done = S.log.filter(l => l.type === "done").length, miss = S.log.filter(l => l.type === "missed").length;
+  return done + miss ? Math.round(100 * done / (done + miss)) + "%" : "–";
+}
+function vTasks() {
+  const systems = [...new Set(S.assets.map(a => a.system))];
+  const chips = [["all","Semua"],["A","Kritikal A"],["over","Lewat"],...systems.map(s => ["sys:"+s, s])];
+  let list = S.tasks.slice();
+  if (filter === "A") list = list.filter(t => t.crit === "A");
+  else if (filter === "over") list = list.filter(t => t.next < today());
+  else if (filter.startsWith("sys:")) { const sys = filter.slice(4); const ids = S.assets.filter(a => a.system === sys).map(a => a.id); list = list.filter(t => ids.includes(t.asset)); }
+  list.sort((a,b) => a.next.localeCompare(b.next) || a.id.localeCompare(b.id));
+  $app.innerHTML = `<div class="filters">${chips.map(([k,l]) => `<button class="chip ${filter===k?"on":""}" data-f="${esc(k)}">${esc(l)}</button>`).join("")}</div>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="addTask">+ Tambah tugasan</button>
+    <button class="btn sec" id="icsAll">Eksport ke Kalendar (.ics)</button></div>
+    ${list.length ? list.map(taskCard).join("") : `<div class="empty">Tiada tugasan</div>`}`;
+}
+function planCard(p) {
+  const d = planDates(p), t0 = today();
+  let s = p.done ? {k:"ok", txt:"Siap"} : t0 > d.end ? {k:"over", txt:"Lewat"} : t0 >= d.start ? {k:"today", txt:"Sedang berjalan"} : {k:"soon", txt:"Belum mula"};
+  return `<div class="card"><input type="checkbox" class="chk" data-plan="${esc(p.no)}" ${p.done?"checked":""} aria-label="Tanda siap">
+    <div class="body"><div class="t">${esc(p.no)} ${esc(p.act)}</div>
+    <div class="m"><span class="pill p-${s.k}">${s.txt}</span>${esc(short(d.start))} – ${esc(short(d.end))} · W${p.sw}${p.dur>1?"–W"+(p.sw+p.dur-1):""}</div>
+    <div class="m">${esc(p.owner)} · Output: ${esc(p.dlv)}</div></div></div>`;
+}
+function vPlan() {
+  const done = S.plan.filter(p => p.done).length, pct = Math.round(100 * done / S.plan.length);
+  const phases = [["1","1. FOUNDATION (Bulan 1)"],["2","2. IMPLEMENTATION (Bulan 2)"],["3","3. REVIEW & IMPROVE (Bulan 3)"]];
+  let h = `<div class="panel"><b>Kemajuan pelan: ${done}/${S.plan.length} aktiviti (${pct}%)</b><div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="small" style="margin-top:6px">${esc(nice(S.start))} – ${esc(nice(addDays(S.start, 7*13-3)))}</div></div>`;
+  for (const [n, title] of phases) h += `<div class="phase">${title}</div>` + S.plan.filter(p => p.no.startsWith(n+".")).map(planCard).join("");
+  $app.innerHTML = h;
+}
+function vLog() {
+  const rows = S.log.slice().reverse().slice(0, 300);
+  $app.innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn" id="csv">Eksport CSV</button>
+    <span class="small">Guna CSV ini untuk kemaskini sheet "Jadual PM 13 Minggu" (P → D / X).</span></div>
+    ${rows.length ? `<div class="panel"><table class="log">${rows.map(l => `<tr><td style="white-space:nowrap">${esc(short(l.date))}<br><span class="small">${l.type==="done"?"✅ Siap":"❌ Terlepas"}</span></td>
+      <td><b>${esc(l.taskId)}</b> ${esc(l.task)}<br><span class="small">Due ${esc(short(l.due))}${l.by?" · "+esc(l.by):""}${l.note?" · "+esc(l.note):""}</span></td></tr>`).join("")}</table></div>`
+      : `<div class="empty">Belum ada rekod. Tekan "Selesai" pada tugasan untuk merekod.</div>`}`;
+}
+function vSettings() {
+  const perm = "Notification" in window ? Notification.permission : "tidak disokong";
+  $app.innerHTML = `<div class="panel">
+    <label>Nama anda (untuk rekod)</label><input id="sUser" value="${esc(S.user)}" placeholder="cth: Ahmad (Technician)">
+    <label>Waktu peringatan harian</label><input id="sTime" type="time" value="${esc(S.remindAt)}">
+    <label>Tarikh mula program (Isnin minggu 1)</label><input id="sStart" type="date" value="${esc(S.start)}">
+    <p class="small">Tukar tarikh mula akan set semula tarikh due semua tugasan & pelan (rekod kekal).</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="sSave">Simpan</button></div></div>
+  <div class="panel"><b>Notifikasi</b><p class="small">Status: ${esc(perm)}</p>
+    <div class="row"><button class="btn sec" id="askNotif2">Hidupkan / uji notifikasi</button></div>
+    <p class="small">App akan beri notifikasi bila dibuka dan setiap 15 minit semasa terbuka. Untuk peringatan yang pasti sampai walaupun app ditutup, eksport ke kalendar telefon (Google/Outlook/iPhone) — setiap tugasan jadi event berulang dengan alarm pada waktu peringatan.</p>
+    <div class="row"><button class="btn sec" id="icsAll2">Eksport semua ke Kalendar (.ics)</button></div></div>
+  <div class="panel"><b>Backup data</b><p class="small">Data disimpan dalam telefon/browser ini sahaja.</p>
+    <div class="row"><button class="btn sec" id="bkOut">Muat turun backup</button>
+    <label class="btn sec" style="margin:0;color:var(--navy);font-size:13.5px">Pulihkan backup<input type="file" id="bkIn" accept="application/json" hidden></label>
+    <button class="btn danger" id="reset">Set semula semua</button></div></div>
+  <p class="small" style="text-align:center">SMP3 Facilities Maintenance · data dari SMP3_Facilities_Maintenance_Program.xlsx</p>`;
+}
+
+// ---------- dialogs ----------
+const dlg = document.getElementById("dlg"), dlgForm = document.getElementById("dlgForm");
+function openDone(id) {
+  const t = S.tasks.find(x => x.id === id);
+  dlgForm.innerHTML = `<h3>Rekod: ${esc(t.task)}</h3><div class="small">${esc(t.asset)} · Due ${esc(nice(t.next))}</div>
+    <label>Catatan (pilihan)</label><textarea id="dNote" rows="2" placeholder="cth: tekanan 7.2 bar, OK"></textarea>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn sec" value="cancel">Batal</button>
+      <button class="btn danger" value="missed">Terlepas</button>
+      <button class="btn ok" value="done">Siap</button></div>`;
+  dlg.onclose = () => {
+    const v = dlg.returnValue; if (v !== "done" && v !== "missed") return;
+    S.log.push({type: v, taskId: t.id, task: t.task, asset: t.asset, due: t.next, date: today(), by: S.user, note: document.getElementById("dNote").value.trim()});
+    t.next = rollNext(t, today()); save(); render();
+    toast(v === "done" ? "Direkod siap. Due seterusnya: " + short(t.next) : "Direkod terlepas. Due seterusnya: " + short(t.next));
+  };
+  dlg.returnValue = ""; dlg.showModal();
+}
+function openEdit(id) {
+  const t = id ? S.tasks.find(x => x.id === id) : {id: "", asset: S.assets[0].id, task: "", freq: "Monthly", by: "In-house", min: 30, next: today()};
+  dlgForm.innerHTML = `<h3>${id ? "Edit tugasan " + esc(id) : "Tugasan baru"}</h3>
+    <label>Tugasan</label><input id="eTask" required value="${esc(t.task)}">
+    <label>Asset</label><select id="eAsset">${S.assets.map(a => `<option value="${esc(a.id)}" ${a.id===t.asset?"selected":""}>${esc(a.id)} · ${esc(a.name)}</option>`).join("")}</select>
+    <label>Kekerapan</label><select id="eFreq">${Object.entries(FREQ).map(([k,f]) => `<option value="${k}" ${k===t.freq?"selected":""}>${f.label}</option>`).join("")}</select>
+    <div class="row"><div style="flex:1"><label>Dibuat oleh</label><input id="eBy" value="${esc(t.by)}"></div>
+    <div style="width:110px"><label>Anggaran (min)</label><input id="eMin" type="number" min="1" value="${esc(t.min)}"></div></div>
+    <label>Due seterusnya</label><input id="eNext" type="date" required value="${esc(t.next)}">
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      ${id ? `<button class="btn danger" value="delete" formnovalidate>Padam</button>` : "<span></span>"}
+      <div class="row"><button class="btn sec" value="cancel" formnovalidate>Batal</button><button class="btn" value="save">Simpan</button></div></div>`;
+  dlg.onclose = () => {
+    const v = dlg.returnValue;
+    if (v === "delete") { if (confirm("Padam tugasan ini?")) { S.tasks = S.tasks.filter(x => x.id !== id); save(); render(); } return; }
+    if (v !== "save") return;
+    const g = k => document.getElementById(k).value;
+    const obj = id ? t : {id: "C" + String(Date.now()).slice(-6)};
+    Object.assign(obj, {task: g("eTask").trim(), asset: g("eAsset"), freq: g("eFreq"), by: g("eBy").trim(), min: Number(g("eMin")) || 0, next: g("eNext")});
+    obj.crit = (S.assets.find(a => a.id === obj.asset) || {}).crit || "B";
+    if (!id) S.tasks.push(obj);
+    save(); render(); toast("Disimpan");
+  };
+  dlg.returnValue = ""; dlg.showModal();
+}
+
+// ---------- export ----------
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function icsEsc(s) { return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function fold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = " " + line.slice(74); } out.push(line); return out.join("\r\n"); }
+function exportICS() {
+  const [hh, mm] = S.remindAt.split(":");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SMP3//Maintenance Reminder//MS","CALSCALE:GREGORIAN","X-WR-CALNAME:SMP3 PM"];
+  for (const t of S.tasks) {
+    const d = t.next.replace(/-/g, "");
+    const endMin = Number(hh) * 60 + Number(mm) + Math.max(15, Number(t.min) || 15);
+    const end = pad(Math.min(23, Math.floor(endMin / 60))) + pad(endMin >= 1440 ? 59 : endMin % 60);
+    lines.push("BEGIN:VEVENT", "UID:" + t.id + "-smp3pm@local", "DTSTAMP:" + stamp,
+      "DTSTART:" + d + "T" + hh + mm + "00", "DTEND:" + d + "T" + end + "00",
+      "RRULE:" + (FREQ[t.freq] || FREQ.Weekly).rrule,
+      fold("SUMMARY:" + icsEsc("[PM] " + t.task)),
+      fold("DESCRIPTION:" + icsEsc(t.asset + " " + assetName(t.asset) + " | " + t.freq + " | " + t.by + " | Kritikal " + t.crit)),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(("PM: " + t.task).slice(0, 60)), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+  }
+  for (const p of S.plan.filter(p => !p.done)) {
+    const d = planDates(p);
+    lines.push("BEGIN:VEVENT", "UID:PLAN-" + p.no + "-smp3pm@local", "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + d.start.replace(/-/g, ""), "DTEND;VALUE=DATE:" + addDays(d.start, 1).replace(/-/g, ""),
+      fold("SUMMARY:" + icsEsc("[Pelan " + p.no + "] Mula: " + p.act)),
+      fold("DESCRIPTION:" + icsEsc("Owner: " + p.owner + " | Tamat: " + d.end + " | Output: " + p.dlv)),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Pelan " + p.no, "TRIGGER:PT" + Number(hh) + "H" + Number(mm) + "M", "END:VALARM", "END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  download("SMP3_PM_Reminder.ics", lines.join("\r\n"), "text/calendar");
+  toast("Fail .ics dimuat turun – buka untuk import ke kalendar");
+}
+function exportCSV() {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [["Tarikh rekod","Status","Task ID","Asset","Tugasan","Tarikh due","Minggu program","Oleh","Catatan"]];
+  for (const l of S.log) rows.push([l.date, l.type === "done" ? "D" : "X", l.taskId, l.asset, l.task, l.due, "W" + (Math.floor(diffDays(l.due, S.start) / 7) + 1), l.by, l.note]);
+  download("SMP3_PM_Rekod.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+}
+
+// ---------- notifications ----------
+async function askNotif(test) {
+  if (!("Notification" in window)) { toast("Browser ini tidak sokong notifikasi"); return; }
+  const p = await Notification.requestPermission();
+  if (p === "granted") { if (test) notify(true); else toast("Notifikasi dihidupkan"); }
+  else toast("Notifikasi tidak dibenarkan");
+  render();
+}
+async function notify(force) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const c = counts();
+  const t0 = today();
+  const nowHM = pad(new Date().getHours()) + ":" + pad(new Date().getMinutes());
+  if (!force && (S.lastNotified === t0 || nowHM < S.remindAt)) return;
+  if (!force && !(c.over + c.tod + c.planDue)) return;
+  const body = `${c.over} lewat · ${c.tod} hari ini · ${c.week} dalam 7 hari` + (c.planDue ? ` · ${c.planDue} aktiviti pelan` : "");
+  const opts = {body, icon: "icon-192.png", badge: "icon-192.png", tag: "smp3-daily", renotify: true};
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) await reg.showNotification("SMP3 – Peringatan Maintenance", opts);
+    else new Notification("SMP3 – Peringatan Maintenance", opts);
+  } catch (e) { try { new Notification("SMP3 – Peringatan Maintenance", opts); } catch (e2) {} }
+  if (!force) { S.lastNotified = t0; save(); }
+}
+// summary for the service worker's periodic background check (best effort, Chromium installed PWA)
+function publishSummary() {
+  if (!("indexedDB" in window)) return;
+  const req = indexedDB.open("smp3pm", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("kv");
+  req.onsuccess = () => {
+    const db = req.result, tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put({tasks: S.tasks.map(t => t.next), remindAt: S.remindAt, plan: S.plan.filter(p => !p.done).map(p => planDates(p).start)}, "summary");
+    tx.oncomplete = () => db.close();
+  };
+}
+
+// ---------- events ----------
+function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); }
+document.getElementById("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; render(); window.scrollTo(0, 0); } });
+$app.addEventListener("click", e => {
+  const el = e.target.closest("[data-done],[data-edit],[data-f],button,input[data-plan]");
+  if (!el) return;
+  if (el.dataset.done) return openDone(el.dataset.done);
+  if (el.dataset.edit) return openEdit(el.dataset.edit);
+  if (el.dataset.f) { filter = el.dataset.f; return render(); }
+  if (el.dataset.plan) { const p = S.plan.find(x => x.no === el.dataset.plan); p.done = el.checked; p.doneOn = el.checked ? today() : ""; save(); return render(); }
+  switch (el.id) {
+    case "askNotif": return askNotif(false);
+    case "askNotif2": return askNotif(true);
+    case "addTask": return openEdit(null);
+    case "icsAll": case "icsAll2": return exportICS();
+    case "csv": return exportCSV();
+    case "bkOut": return download("SMP3_PM_backup_" + today() + ".json", JSON.stringify(S, null, 1), "application/json");
+    case "reset": if (confirm("Set semula semua tugasan, pelan dan rekod kepada asal?")) { localStorage.removeItem(KEY); S = null; S = seedState(SEED.start); save(); render(); toast("Diset semula"); } return;
+    case "sSave": {
+      const ns = document.getElementById("sStart").value;
+      S.user = document.getElementById("sUser").value.trim();
+      S.remindAt = document.getElementById("sTime").value || "08:00";
+      if (ns && ns !== S.start) {
+        if (confirm("Tukar tarikh mula kepada " + nice(ns) + "? Tarikh due semua tugasan & pelan akan dikira semula.")) {
+          const keep = {log: S.log, user: S.user, remindAt: S.remindAt, custom: S.tasks.filter(t => t.id.startsWith("C")), done: S.plan};
+          S = seedState(ns); Object.assign(S, {log: keep.log, user: keep.user, remindAt: keep.remindAt});
+          S.tasks.push(...keep.custom);
+          S.plan.forEach(p => { const o = keep.done.find(x => x.no === p.no); if (o) { p.done = o.done; p.doneOn = o.doneOn; } });
+        }
+      }
+      save(); render(); return toast("Tetapan disimpan");
+    }
+  }
+});
+$app.addEventListener("change", e => {
+  if (e.target.id !== "bkIn" || !e.target.files[0]) return;
+  e.target.files[0].text().then(txt => {
+    try { const d = JSON.parse(txt); if (!Array.isArray(d.tasks) || !Array.isArray(d.plan)) throw 0; S = d; save(); render(); toast("Backup dipulihkan"); }
+    catch (err) { toast("Fail backup tidak sah"); }
+  });
+});
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").then(async reg => {
+    try {
+      if ("periodicSync" in reg && (await navigator.permissions.query({name: "periodic-background-sync"})).state === "granted")
+        await reg.periodicSync.register("pm-check", {minInterval: 6 * 60 * 60 * 1000});
+    } catch (e) {}
+  }).catch(() => {});
+}
+render();
+notify(false);
+setInterval(() => { render(); notify(false); }, 15 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); notify(false); } });
+</script>
+</body>
+</html>
